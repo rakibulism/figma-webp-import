@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --bg: var(--figma-color-bg, #fff);
+    --bg-secondary: var(--figma-color-bg-secondary, #f5f5f5);
+    --bg-hover: var(--figma-color-bg-hover, #f0f0f0);
+    --border: var(--figma-color-border, #e6e6e6);
+    --text: var(--figma-color-text, #1a1a1a);
+    --text-secondary: var(--figma-color-text-secondary, #808080);
+    --brand: var(--figma-color-bg-brand, #0d99ff);
+    --brand-text: var(--figma-color-text-onbrand, #fff);
+    --danger: var(--figma-color-text-danger, #e5484d);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Drop zone */
+  .dropzone {
+    border: 1.5px dashed var(--border);
+    border-radius: 8px;
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease, color .15s ease;
+    background: var(--bg-secondary);
+    user-select: none;
+  }
+  .dropzone:hover { background: var(--bg-hover); }
+  .dropzone.dragover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--bg-hover);
+  }
+  .dropzone strong { color: var(--text); display: block; margin-bottom: 4px; font-size: 13px; }
+  .dropzone .browse { color: var(--brand); text-decoration: underline; }
+  .dz-icon { font-size: 22px; display: block; margin-bottom: 8px; }
+
+  /* File list */
+  .list { display: flex; flex-direction: column; gap: 6px; }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+  }
+  .item.error { border-color: var(--danger); }
+  .thumb {
+    width: 36px; height: 36px;
+    border-radius: 4px;
+    object-fit: cover;
+    background: var(--bg-secondary);
+    flex-shrink: 0;
+    /* checkerboard for transparency */
+    background-image:
+      linear-gradient(45deg, #ccc 25%, transparent 25%),
+      linear-gradient(-45deg, #ccc 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #ccc 75%),
+      linear-gradient(-45deg, transparent 75%, #ccc 75%);
+    background-size: 10px 10px;
+    background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+  }
+  .meta { flex: 1; min-width: 0; }
+  .meta .name {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-weight: 500;
+  }
+  .meta .sub { color: var(--text-secondary); font-size: 11px; }
+  .meta .sub.err { color: var(--danger); }
+  .remove {
+    border: none; background: none; color: var(--text-secondary);
+    cursor: pointer; font-size: 15px; padding: 2px 6px; border-radius: 4px;
+    flex-shrink: 0; line-height: 1;
+  }
+  .remove:hover { background: var(--bg-hover); color: var(--text); }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field > label { font-weight: 600; font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .03em; }
+  .seg { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .seg button {
+    flex: 1; border: none; background: var(--bg); color: var(--text);
+    padding: 7px 4px; cursor: pointer; font-size: 12px; font-family: inherit;
+    border-right: 1px solid var(--border);
+  }
+  .seg button:last-child { border-right: none; }
+  .seg button.active { background: var(--brand); color: var(--brand-text); }
+  .seg button:not(.active):hover { background: var(--bg-hover); }
+
+  select {
+    width: 100%; padding: 7px 8px; border: 1px solid var(--border);
+    border-radius: 6px; background: var(--bg); color: var(--text);
+    font-family: inherit; font-size: 12px; cursor: pointer;
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 10px 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: var(--bg);
+  }
+  .btn {
+    flex: 1; padding: 9px 12px; border-radius: 6px; border: 1px solid transparent;
+    font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary { background: var(--brand); color: var(--brand-text); }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-secondary { flex: 0 0 auto; background: var(--bg); color: var(--text); border-color: var(--border); }
+  .btn-secondary:hover { background: var(--bg-hover); }
+
+  /* Progress */
+  .progress-wrap { flex: 1; height: 6px; background: var(--bg-secondary); border-radius: 3px; overflow: hidden; display: none; }
+  .progress-bar { height: 100%; width: 0%; background: var(--brand); transition: width .15s ease; }
+
+  .hint { color: var(--text-secondary); font-size: 11px; text-align: center; }
+  .hidden { display: none !important; }
+  .count { color: var(--text-secondary); font-weight: 400; }
+</style>
+</head>
+<body>
+  <div class="content">
+    <div id="dropzone" class="dropzone">
+      <span class="dz-icon">🖼️</span>
+      <strong>Drop WebP images here</strong>
+      or <span class="browse">browse files</span>
+      <div style="margin-top:6px;font-size:11px;">Static &amp; animated WebP (first frame)</div>
+    </div>
+
+    <div id="listWrap" class="hidden">
+      <div class="field">
+        <label>Queue <span id="queueCount" class="count"></span></label>
+      </div>
+      <div id="list" class="list"></div>
+    </div>
+
+    <div class="options">
+      <div class="field">
+        <label>Layout on canvas</label>
+        <div class="seg" id="placement">
+          <button data-value="grid" class="active">Grid</button>
+          <button data-value="row">Row</button>
+          <button data-value="stack">Stack</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Resize (max dimension)</label>
+        <select id="maxSize">
+          <option value="0">Original size</option>
+          <option value="512">512 px</option>
+          <option value="1024">1024 px</option>
+          <option value="2048">2048 px</option>
+          <option value="4096">4096 px</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Encode as</label>
+        <div class="seg" id="format">
+          <button data-value="png" class="active">PNG · lossless</button>
+          <button data-value="jpeg">JPEG · smaller</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="progress-wrap" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+    <button class="btn btn-secondary" id="clearBtn">Clear</button>
+    <button class="btn btn-primary" id="importBtn" disabled>Import</button>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/webp,.webp" multiple class="hidden" />
+
+<script>
+  // ---- State ----
+  const files = []; // { id, name, width, height, bytes(ArrayBuffer), thumbUrl, error }
+  let idCounter = 0;
+  const options = { placement: 'grid', maxSize: 0, format: 'png' };
+
+  // ---- Elements ----
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const listEl = document.getElementById('list');
+  const listWrap = document.getElementById('listWrap');
+  const queueCount = document.getElementById('queueCount');
+  const importBtn = document.getElementById('importBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressBar = document.getElementById('progressBar');
+
+  // ---- Options wiring ----
+  function wireSeg(id, key) {
+    const group = document.getElementById(id);
+    group.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      group.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      options[key] = btn.dataset.value;
+      saveOptions();
+      reencodeAll(); // format/size affect the bytes we ship
+    });
+  }
+  wireSeg('placement', 'placement');
+  wireSeg('format', 'format');
+
+  document.getElementById('maxSize').addEventListener('change', (e) => {
+    options.maxSize = parseInt(e.target.value, 10) || 0;
+    saveOptions();
+    reencodeAll();
+  });
+
+  function saveOptions() {
+    parent.postMessage({ pluginMessage: { type: 'save-options', options } }, '*');
+  }
+
+  function applyOptions(saved) {
+    Object.assign(options, saved);
+    setSeg('placement', options.placement);
+    setSeg('format', options.format);
+    document.getElementById('maxSize').value = String(options.maxSize || 0);
+  }
+  function setSeg(id, value) {
+    const group = document.getElementById(id);
+    group.querySelectorAll('button').forEach(b =>
+      b.classList.toggle('active', b.dataset.value === value));
+  }
+
+  // ---- File intake ----
+  dropzone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', (e) => {
+    addFiles(Array.from(e.target.files));
+    fileInput.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach(ev =>
+    dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(ev =>
+    dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); }));
+
+  // Allow dropping anywhere in the window too.
+  document.addEventListener('dragover', (e) => e.preventDefault());
+  document.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files.length) {
+      addFiles(Array.from(e.dataTransfer.files));
+    }
+  });
+
+  // Paste a WebP from the clipboard (⌘/Ctrl+V).
+  document.addEventListener('paste', (e) => {
+    if (!e.clipboardData) return;
+    const pasted = [];
+    for (const item of e.clipboardData.items) {
+      if (item.kind === 'file') {
+        const f = item.getAsFile();
+        if (f) pasted.push(f);
+      }
+    }
+    if (pasted.length) { e.preventDefault(); addFiles(pasted); }
+  });
+
+  // Enter imports when the queue is ready.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !importBtn.disabled) {
+      e.preventDefault();
+      importBtn.click();
+    } else if (e.key === 'Escape') {
+      parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
+    }
+  });
+
+  function addFiles(fileList) {
+    const webps = fileList.filter(f =>
+      f.type === 'image/webp' || /\.webp$/i.test(f.name));
+    const rejected = fileList.length - webps.length;
+    if (rejected > 0 && webps.length === 0) {
+      flashDropzone('Only .webp files are supported');
+    }
+    webps.forEach(processFile);
+  }
+
+  async function processFile(file) {
+    const entry = {
+      id: ++idCounter,
+      name: file.name,
+      width: 0, height: 0,
+      bytes: null,
+      thumbUrl: null,
+      error: null,
+      _sourceBitmap: null, // kept so re-encoding doesn't re-read the file
+    };
+    files.push(entry);
+    render();
+
+    try {
+      const bitmap = await decodeWebp(file);
+      entry._sourceBitmap = bitmap;
+      await encodeEntry(entry);
+    } catch (err) {
+      entry.error = (err && err.message) ? err.message : 'Could not decode this WebP';
+    }
+    render();
+  }
+
+  // Decode WebP into an ImageBitmap using the browser's native decoder.
+  async function decodeWebp(file) {
+    // createImageBitmap handles WebP in Figma's Chromium context.
+    if (window.createImageBitmap) {
+      try {
+        return await createImageBitmap(file);
+      } catch (e) {
+        // Fall through to the <img> path below.
+      }
+    }
+    // Fallback: <img> + object URL.
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = () => reject(new Error('Browser could not decode this WebP'));
+        i.src = url;
+      });
+      return img;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  // Encode a decoded bitmap into PNG/JPEG bytes honoring the size/format options.
+  async function encodeEntry(entry) {
+    const src = entry._sourceBitmap;
+    if (!src) return;
+
+    const srcW = src.width;
+    const srcH = src.height;
+
+    // Compute target size honoring maxSize (never upscale).
+    let w = srcW, h = srcH;
+    const max = options.maxSize;
+    if (max > 0 && (srcW > max || srcH > max)) {
+      const scale = Math.min(max / srcW, max / srcH);
+      w = Math.max(1, Math.round(srcW * scale));
+      h = Math.max(1, Math.round(srcH * scale));
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+
+    if (options.format === 'jpeg') {
+      // JPEG has no alpha — flatten onto white so transparent areas aren't black.
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.drawImage(src, 0, 0, w, h);
+
+    const mime = options.format === 'jpeg' ? 'image/jpeg' : 'image/png';
+    const quality = options.format === 'jpeg' ? 0.92 : undefined;
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((b) => b ? resolve(b) : reject(new Error('Encoding failed')), mime, quality);
+    });
+
+    entry.bytes = await blob.arrayBuffer();
+    entry.width = w;
+    entry.height = h;
+    entry.origWidth = srcW;
+    entry.origHeight = srcH;
+    entry.byteSize = entry.bytes.byteLength;
+    entry.error = null;
+
+    // Small thumbnail for the list.
+    if (entry.thumbUrl) URL.revokeObjectURL(entry.thumbUrl);
+    entry.thumbUrl = URL.createObjectURL(blob);
+  }
+
+  // Re-encode everything when format/size options change.
+  let reencodeToken = 0;
+  async function reencodeAll() {
+    const token = ++reencodeToken;
+    for (const entry of files) {
+      if (token !== reencodeToken) return; // superseded by a newer change
+      if (!entry._sourceBitmap) continue;
+      try {
+        await encodeEntry(entry);
+      } catch (e) {
+        entry.error = (e && e.message) ? e.message : 'Re-encode failed';
+      }
+    }
+    render();
+  }
+
+  function removeFile(id) {
+    const idx = files.findIndex(f => f.id === id);
+    if (idx >= 0) {
+      const [e] = files.splice(idx, 1);
+      if (e.thumbUrl) URL.revokeObjectURL(e.thumbUrl);
+    }
+    render();
+  }
+
+  clearBtn.addEventListener('click', () => {
+    files.forEach(e => { if (e.thumbUrl) URL.revokeObjectURL(e.thumbUrl); });
+    files.length = 0;
+    render();
+  });
+
+  function formatBytes(n) {
+    if (!n && n !== 0) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' KB';
+    return (n / 1024 / 1024).toFixed(1) + ' MB';
+  }
+
+  // ---- Rendering ----
+  function render() {
+    listWrap.classList.toggle('hidden', files.length === 0);
+    queueCount.textContent = files.length ? `· ${files.length}` : '';
+
+    listEl.innerHTML = '';
+    for (const e of files) {
+      const item = document.createElement('div');
+      item.className = 'item' + (e.error ? ' error' : '');
+
+      const thumb = document.createElement('div');
+      thumb.className = 'thumb';
+      if (e.thumbUrl) {
+        thumb.style.backgroundImage =
+          `url(${e.thumbUrl}), ` + getComputedStyle(thumb).backgroundImage;
+        thumb.style.backgroundSize = 'cover, 10px 10px';
+        thumb.style.backgroundPosition = 'center, 0 0';
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = e.name;
+      const sub = document.createElement('div');
+      if (e.error) {
+        sub.className = 'sub err';
+        sub.textContent = e.error;
+      } else if (e.width) {
+        sub.className = 'sub';
+        let dims = `${e.width}×${e.height}`;
+        if (e.origWidth && (e.origWidth !== e.width || e.origHeight !== e.height)) {
+          dims += ` (from ${e.origWidth}×${e.origHeight})`;
+        }
+        sub.textContent = `${dims} · ${formatBytes(e.byteSize)} · ${options.format.toUpperCase()}`;
+      } else {
+        sub.className = 'sub';
+        sub.textContent = 'Decoding…';
+      }
+      meta.appendChild(name);
+      meta.appendChild(sub);
+
+      const remove = document.createElement('button');
+      remove.className = 'remove';
+      remove.textContent = '×';
+      remove.title = 'Remove';
+      remove.addEventListener('click', () => removeFile(e.id));
+
+      item.appendChild(thumb);
+      item.appendChild(meta);
+      item.appendChild(remove);
+      listEl.appendChild(item);
+    }
+
+    const ready = files.filter(f => f.bytes && !f.error);
+    importBtn.disabled = ready.length === 0;
+    importBtn.textContent = ready.length > 1 ? `Import ${ready.length} images` : 'Import';
+  }
+
+  function flashDropzone(text) {
+    const strong = dropzone.querySelector('strong');
+    const original = strong.textContent;
+    strong.textContent = text;
+    strong.style.color = 'var(--danger)';
+    setTimeout(() => { strong.textContent = original; strong.style.color = ''; }, 1800);
+  }
+
+  // ---- Import ----
+  importBtn.addEventListener('click', () => {
+    const ready = files.filter(f => f.bytes && !f.error);
+    if (ready.length === 0) return;
+
+    const payload = ready.map(f => ({
+      name: f.name.replace(/\.webp$/i, ''),
+      width: f.width,
+      height: f.height,
+      bytes: f.bytes, // ArrayBuffer — transferred to main thread
+    }));
+
+    importBtn.disabled = true;
+    progressWrap.style.display = 'block';
+    progressBar.style.width = '0%';
+
+    parent.postMessage({
+      pluginMessage: { type: 'import', images: payload, placement: options.placement }
+    }, '*');
+  });
+
+  // ---- Messages from main thread ----
+  onmessage = (event) => {
+    const msg = event.data.pluginMessage;
+    if (!msg) return;
+
+    if (msg.type === 'restore-options') {
+      applyOptions(msg.options);
+    } else if (msg.type === 'progress') {
+      const pct = Math.round((msg.done / msg.total) * 100);
+      progressBar.style.width = pct + '%';
+    } else if (msg.type === 'done') {
+      progressBar.style.width = '100%';
+      setTimeout(() => {
+        progressWrap.style.display = 'none';
+        importBtn.disabled = files.filter(f => f.bytes && !f.error).length === 0;
+      }, 400);
+      if (msg.errors && msg.errors.length) {
+        flashDropzone(`${msg.errors.length} image(s) failed to place`);
+      }
+    }
+  };
+</script>
+</body>
+</html>

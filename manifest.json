@@ -1,0 +1,20 @@
+{
+  "name": "WebP Import",
+  "id": "webp-import-plugin",
+  "api": "1.0.0",
+  "editorType": ["figma", "figjam"],
+  "main": "code.js",
+  "ui": "ui.html",
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  },
+  "documentAccess": "dynamic-page",
+  "capabilities": [],
+  "enableProposedApi": false,
+  "menu": [
+    {
+      "name": "Import WebP images",
+      "command": "import"
+    }
+  ]
+}
