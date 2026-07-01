@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+<!-- Primary SEO -->
+<title>WebP Import — Convert & Import .webp Images into Figma</title>
+<meta name="description" content="The Figma plugin that opens WebP. Drag, drop and place any .webp image on your canvas — batch import, resize, and export as PNG or JPEG. Runs locally, no uploads." />
+<meta name="keywords" content="webp, webp to png, import webp figma, convert webp, figma plugin, image import, batch import, webp to jpeg" />
+<meta name="author" content="rakibulism" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://rakibulism.github.io/figma-webp-import/" />
+<meta name="theme-color" content="#0D99FF" />
+<meta name="color-scheme" content="dark" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="WebP Import" />
+<meta property="og:title" content="WebP Import — Import .webp images into Figma" />
+<meta property="og:description" content="Figma can't open WebP. This plugin can. Drag, drop and place any .webp on your canvas — batch, resize, PNG or JPEG. No uploads." />
+<meta property="og:url" content="https://rakibulism.github.io/figma-webp-import/" />
+<meta property="og:image" content="https://rakibulism.github.io/figma-webp-import/assets/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="WebP Import — a Figma plugin by @rakibulism" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@rakibulism" />
+<meta name="twitter:creator" content="@rakibulism" />
+<meta name="twitter:title" content="WebP Import — Import .webp images into Figma" />
+<meta name="twitter:description" content="Figma can't open WebP. This plugin can. Drag, drop, place — batch, resize, PNG or JPEG. No uploads." />
+<meta name="twitter:image" content="https://rakibulism.github.io/figma-webp-import/assets/og.png" />
+
+<!-- Icons / PWA -->
+<link rel="icon" type="image/png" href="assets/icon.png" />
+<link rel="apple-touch-icon" href="assets/icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="WebP Import" />
+
+<!-- Structured data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "WebP Import",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Figma",
+  "description": "Figma plugin that imports and converts .webp images onto the canvas as PNG or JPEG, with batch import, resizing and layout options. Runs locally with no uploads.",
+  "url": "https://rakibulism.github.io/figma-webp-import/",
+  "image": "https://rakibulism.github.io/figma-webp-import/assets/og.png",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "rakibulism", "url": "https://x.com/rakibulism" }
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0C11; --bg2:#11141C; --panel:rgba(255,255,255,0.04); --border:rgba(255,255,255,0.10);
+    --text:#F5F7FA; --dim:#9AA4B2; --faint:#5A6472; --blue:#0D99FF; --violet:#6A5CFF;
+    --radius:18px; --maxw:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  /* ambient glow */
+  body::before{content:"";position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(60vw 60vw at 12% 8%, rgba(13,153,255,0.18), transparent 60%),
+      radial-gradient(50vw 50vw at 90% 90%, rgba(106,92,255,0.16), transparent 60%),
+      linear-gradient(180deg,#0A0C11,#0b0e15);}
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(10,12,17,0.6);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px}
+  .brand img{width:34px;height:34px;border-radius:9px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:12px 20px;border-radius:12px;border:1px solid transparent;transition:transform .15s ease, box-shadow .15s ease, background .15s ease;cursor:pointer}
+  .btn-primary{background:var(--blue);color:#fff;box-shadow:0 6px 24px rgba(13,153,255,0.35)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(13,153,255,0.5)}
+  .btn-ghost{background:var(--panel);border-color:var(--border);color:var(--text)}
+  .btn-ghost:hover{background:rgba(255,255,255,0.08)}
+
+  .hero{text-align:center;padding:90px 0 40px}
+  .kicker{color:var(--blue);font-weight:800;letter-spacing:.22em;font-size:13px;text-transform:uppercase}
+  h1{font-size:clamp(40px,7vw,84px);line-height:1.02;font-weight:900;margin:18px 0 0;letter-spacing:-0.02em}
+  h1 .grad{background:linear-gradient(90deg,#1FA2FF,#6A5CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);font-size:clamp(17px,2.2vw,22px);max-width:680px;margin:22px auto 0}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+  .pill{font-size:13px;font-weight:600;color:var(--dim);background:var(--panel);border:1px solid var(--border);padding:8px 14px;border-radius:999px}
+
+  .videoCard{margin:56px auto 0;max-width:960px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);box-shadow:0 40px 120px rgba(0,0,0,0.6);background:#000}
+  .videoCard video{display:block;width:100%;height:auto}
+
+  section{padding:70px 0}
+  .h2{font-size:clamp(28px,4vw,44px);font-weight:900;text-align:center;letter-spacing:-0.02em}
+  .lead{color:var(--dim);text-align:center;max-width:620px;margin:14px auto 0;font-size:18px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:26px;transition:transform .18s ease, border-color .18s ease}
+  .card:hover{transform:translateY(-4px);border-color:rgba(13,153,255,0.4)}
+  .card .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(13,153,255,0.25),rgba(106,92,255,0.25));font-size:22px;margin-bottom:16px}
+  .card h3{margin:0 0 8px;font-size:19px;font-weight:800}
+  .card p{margin:0;color:var(--dim);font-size:15px}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:46px}
+  @media(max-width:820px){.steps{grid-template-columns:1fr 1fr}}
+  .step{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+  .step .n{font-size:14px;font-weight:800;color:var(--blue)}
+  .step h4{margin:10px 0 6px;font-size:17px}
+  .step p{margin:0;color:var(--dim);font-size:14px}
+
+  .cta{text-align:center;background:linear-gradient(135deg,rgba(13,153,255,0.14),rgba(106,92,255,0.14));border:1px solid var(--border);border-radius:26px;padding:56px 24px;margin:20px 0}
+  .cta img{width:88px;height:88px;border-radius:20px;box-shadow:0 20px 60px rgba(13,153,255,0.4)}
+
+  footer{border-top:1px solid var(--border);padding:40px 0;color:var(--faint);font-size:14px}
+  .foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  .foot a{color:var(--dim);font-weight:600}
+  .foot a:hover{color:var(--blue)}
+  .installTag{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;display:none;gap:10px;align-items:center;background:rgba(17,20,28,0.92);border:1px solid var(--border);padding:10px 12px 10px 16px;border-radius:14px;backdrop-filter:blur(10px);box-shadow:0 12px 40px rgba(0,0,0,0.5)}
+  .installTag.show{display:flex}
+  .installTag span{font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="WebP Import icon" /> WebP Import</a>
+    <a class="btn btn-primary" id="topInstall" href="#get" >Get the plugin</a>
+  </div>
+</header>
+
+<a id="top"></a>
+<main class="wrap">
+
+  <section class="hero">
+    <div class="kicker">Figma Plugin · Free</div>
+    <h1>Import <span class="grad">WebP</span><br/>into Figma.</h1>
+    <p class="sub">Figma won't open <code>.webp</code> — this plugin will. Drag, drop and place any WebP on your canvas in seconds. Batch import, resize, PNG or JPEG. Nothing ever leaves your machine.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#get">Install on Figma →</a>
+      <a class="btn btn-ghost" href="#how">See how it works</a>
+    </div>
+    <div class="pills">
+      <span class="pill">Batch import</span>
+      <span class="pill">Transparency kept</span>
+      <span class="pill">Grid · Row · Stack</span>
+      <span class="pill">⌘V paste</span>
+      <span class="pill">No uploads</span>
+    </div>
+
+    <div class="videoCard">
+      <video src="assets/demo.mp4" poster="assets/cover.png" controls autoplay muted loop playsinline preload="metadata"></video>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="h2">Everything you need to bring WebP in</div>
+    <p class="lead">Built for the one job Figma still can't do on its own — done properly.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">🖼️</div><h3>Opens WebP</h3><p>Decodes .webp locally and places it as a native Figma image fill — no manual conversion.</p></div>
+      <div class="card"><div class="ic">📚</div><h3>Batch import</h3><p>Queue a whole folder and drop every image onto the canvas in a single click.</p></div>
+      <div class="card"><div class="ic">🎛️</div><h3>PNG or JPEG</h3><p>Lossless PNG preserves transparency; JPEG shrinks large photos. Your call.</p></div>
+      <div class="card"><div class="ic">📐</div><h3>Resize on import</h3><p>Cap the max dimension at 512–4096&nbsp;px. Never upscales, always crisp.</p></div>
+      <div class="card"><div class="ic">🧩</div><h3>Auto-arrange</h3><p>Placed images lay themselves out as a grid, a row, or a tidy stack.</p></div>
+      <div class="card"><div class="ic">🔒</div><h3>Private by design</h3><p>Zero network access. Everything is decoded in the plugin window, on your device.</p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="h2">Three steps. Seconds.</div>
+    <div class="steps">
+      <div class="step"><div class="n">01</div><h4>Drop or paste</h4><p>Drag .webp files in, browse, or ⌘V from the clipboard.</p></div>
+      <div class="step"><div class="n">02</div><h4>Choose options</h4><p>Layout, resize cap, and PNG or JPEG — remembered next time.</p></div>
+      <div class="step"><div class="n">03</div><h4>Import</h4><p>Hit Import (or Enter). Images land centered and selected.</p></div>
+      <div class="step"><div class="n">04</div><h4>Keep designing</h4><p>They're normal Figma images — move, mask, and style away.</p></div>
+    </div>
+  </section>
+
+  <section id="get">
+    <div class="cta">
+      <img src="assets/icon.png" alt="WebP Import icon" />
+      <div class="h2" style="margin-top:18px">Get WebP Import</div>
+      <p class="lead">Free on the Figma Community. Works in Figma and FigJam.</p>
+      <div class="cta-row">
+        <!-- Update this href to the published Figma Community plugin URL once live -->
+        <a class="btn btn-primary" href="https://www.figma.com/community" target="_blank" rel="noopener">Open in Figma Community →</a>
+        <a class="btn btn-ghost" href="https://github.com/rakibulism/figma-webp-import" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>© <span id="yr"></span> WebP Import · built by <a href="https://x.com/rakibulism" target="_blank" rel="noopener">@rakibulism</a></div>
+    <div style="display:flex;gap:18px">
+      <a href="https://x.com/rakibulism" target="_blank" rel="noopener">X / Twitter</a>
+      <a href="https://github.com/rakibulism/figma-webp-import" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<div class="installTag" id="pwaTag">
+  <span>Install this site as an app</span>
+  <button class="btn btn-primary" id="pwaBtn" style="padding:8px 14px;font-size:13px">Install</button>
+</div>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // PWA: register service worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    });
+  }
+  // PWA: custom install prompt
+  let deferred;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); deferred = e;
+    document.getElementById('pwaTag').classList.add('show');
+  });
+  document.getElementById('pwaBtn').addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt(); await deferred.userChoice; deferred = null;
+    document.getElementById('pwaTag').classList.remove('show');
+  });
+  window.addEventListener('appinstalled', () => document.getElementById('pwaTag').classList.remove('show'));
+</script>
+</body>
+</html>
