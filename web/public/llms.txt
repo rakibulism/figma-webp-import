@@ -1,0 +1,32 @@
+# WebP Import
+
+> Free WebP toolkit for Figma and the web. Import .webp into Figma, convert WebP to/from PNG, JPG and JPEG, and remove image backgrounds — all locally in the browser, with no uploads and no sign-up.
+
+WebP Import is made by @rakibulism (https://x.com/rakibulism). It is free and open source.
+
+## What it does
+- Figma plugin: imports .webp images (which Figma cannot open natively) onto the canvas as native image fills, with batch import, grid/row/stack layout, resize on import, and PNG or JPEG output.
+- Web converter: converts between WebP, PNG, JPG and JPEG in both directions, with batch support, a quality slider, and zip download.
+- Background remover: removes image backgrounds using an on-device AI model and exports a transparent PNG.
+
+## Key facts
+- Price: free.
+- Privacy: no backend; images are processed entirely on the user's device and are never uploaded.
+- Works offline after first load (installable PWA).
+- JPG and JPEG are the same format; only the file extension differs.
+
+## Answers
+- Can Figma import WebP? Not natively. The WebP Import plugin adds that ability by decoding .webp locally and placing it on the canvas.
+- How to convert WebP to PNG or JPG? Use the converter at /convert, drop the .webp files, pick PNG or JPG, and download.
+- Can you convert PNG/JPG back to WebP? Yes — choose WebP as the output format.
+- Is the background remover free and private? Yes; it runs on-device with no uploads, sign-up, or watermark.
+
+## Links
+- Website: https://webp-import.vercel.app
+- Converter: https://webp-import.vercel.app/convert
+- Background remover: https://webp-import.vercel.app/remove-background
+- Documentation: https://webp-import.vercel.app/docs
+- Changelog: https://webp-import.vercel.app/changelog
+- Figma plugin: https://www.figma.com/community/plugin/1654152431006162468
+- GitHub: https://github.com/rakibulism/figma-webp-import
+- Author: https://x.com/rakibulism
