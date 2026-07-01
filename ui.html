@@ -404,7 +404,11 @@
       canvas.toBlob((b) => b ? resolve(b) : reject(new Error('Encoding failed')), mime, quality);
     });
 
-    entry.bytes = await blob.arrayBuffer();
+    // IMPORTANT: send a Uint8Array, NOT a raw ArrayBuffer. Figma's postMessage
+    // between the UI and the main thread does not reliably transfer bare
+    // ArrayBuffers (they can arrive as an empty object), but typed arrays clone
+    // correctly.
+    entry.bytes = new Uint8Array(await blob.arrayBuffer());
     entry.width = w;
     entry.height = h;
     entry.origWidth = srcW;
@@ -560,7 +564,10 @@
         importBtn.disabled = files.filter(f => f.bytes && !f.error).length === 0;
       }, 400);
       if (msg.errors && msg.errors.length) {
-        flashDropzone(`${msg.errors.length} image(s) failed to place`);
+        const first = msg.errors[0];
+        const detail = first && first.message ? first.message : 'unknown error';
+        flashDropzone(`Failed: ${detail}`.slice(0, 120));
+        console.error('[WebP Import] placement errors:', msg.errors);
       }
     }
   };
